@@ -1,11 +1,35 @@
-# leech
+<p align="center">
+<img src="./leechlogo.svg" alt="Leech Logo" style="width: 15%;" align="center" />
+<img src="./l33h.svg" alt="Leech TextLogo" style="width: 50%;" align="center" />
+  <br>
+  <br>
+<b>Just Freedom<b/><br>
+<b>Dotfiles Powered By Fabric<b/>
+<p/>
+<div align=center>
+
+[![License](https://img.shields.io/github/license/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)](https://github.com/leechproject/leech/blob/main/LICENSE)
+<br>
+![last commit](https://img.shields.io/github/last-commit/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)
+[![powered by](https://img.shields.io/badge/framework-fabric-white?style=for-the-badge&labelColor=000000&color=ffffff)](https://wiki.ffpy.org/)
+![repo size](https://img.shields.io/github/repo-size/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)<br>
+![repo stars](https://img.shields.io/github/stars/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)
+</div>
+<h6 align=center>
+
+English • [Русский](https://github.com/leechproject/leech/blob/main/README_RU.md)
+</h6>
 
 > [!WARNING]
-> IN EARLY STAGE OF DEVELOPMENT
+> * IN EARLY STAGE OF DEVELOPMENT. This means there could be bugs - the ones we are aware of and ones we are not.
+> * for now, this dotfiles have only Hyprland, Niri and MangoWM support.
 
-for now, this dotfiles have only Hyprland, Niri and MangoWM support.
+---
 
-### necessary (Arch Linux)
+### Dependencies (For now, Arch Linux package names only)
+
+###### necessary
+
 * python
 * python-gobject
 * python-cairo
@@ -14,7 +38,8 @@ for now, this dotfiles have only Hyprland, Niri and MangoWM support.
 * python-fabric-git (AUR)(TESTED ON r249.e8162e4)
 * otf-font-awesome
 
-### optional (for additional functions)
+###### optional (for additional functions)
+
 * wpctl or pactl
 * brightnessctl
 * grim
@@ -25,34 +50,87 @@ for now, this dotfiles have only Hyprland, Niri and MangoWM support.
 * bluez
 * glib2
 
-### CTL USAGE
-```
-# leectl = <projectdir>/main/ctl.py
-# available values
-leectl toggle:
-cc
-cc-full
-launcher
-wallpaper
-battery
-power
-player
+---
 
-leectl apps [query]
-leectl pin | unpin [apps]
-leectl pins 
-leectl volume up | down
-leectl brightness up | down
-leectl stats
-leectl reload
-```
-### install
+#### Manual Installation
+
 ```sh
 git clone https://github.com/leechproject/leech ~/.config/leech
 ```
-### launch
+#### Launch
 ```sh
 python ~/.config/leech/main/main.py
 ```
+
+---
+
+### Autostart & Keybinds
+
+You need to manually add the execution of the file to the autostart section in your window manager's configuration.
+**OPTIONAL:** Сreatе an alias for ctl so that you don't have to duplicate paths in your keybindings.
+
+```sh
+bash # do not try to use fish for this
+
+sudo tee /usr/local/bin/leectl >/dev/null <<'EOF'
+#!/bin/sh
+exec python "$HOME/.config/leech/main/ctl.py" "$@"
+EOF
+sudo chmod +x /usr/local/bin/leectl
+```
+
+Once that's done, you can simply type `leectl <arg>` instead of `python ~/.config/leech/main/ctl.py <args>`.
+
+###### CTL USAGE
+
+```sh 
+# leectl = <projectdir>/main/ctl.py
+# available values
+leectl toggle cc | cc-full | launcher | wallpaper | battery | power | player
+leectl apps [query] # list all available apps to pin to dock
+leectl pin | unpin [apps]
+leectl pins # show apps pinned to dock
+leectl volume up | down
+leectl brightness up | down
+leectl stats # show shell's ram usage
+leectl reload # reload shell
+```
+
+###### Example keybindings
+
+``` 
+# Hyprland (lua)
+hl.bind("SUPER + comma", hl.dsp.exec_cmd("leectl toggle wallpaper"))
+hl.bind("SUPER + Z", hl.dsp.exec_cmd("leectl toggle launcher"))
+hl.bind("SUPER + P", hl.dsp.exec_cmd("leectl toggle player"))
+hl.bind("SUPER + DELETE", hl.dsp.exec_cmd("leectl toggle power"))
+hl.bind("SUPER + D", hl.dsp.exec_cmd("leectl toggle cc"))
+hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("leectl toggle cc-full"))
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("leectl brightness up"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("leectl brightness down"), { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("leectl volume up"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("leectl volume down"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("leectl volume mute"), { locked = true, repeating = true })
+```
+
+```
+# MangoWM
+source=~/.config/leech/compositors/mango.conf # needed to prevent some display issues
+bind=super,D,spawn,leectl toggle cc
+bind=super+shift,D,spawn,leectl toggle cc-full
+bind=super,P,spawn,leectl toggle player
+bind=super,comma,spawn,leectl toggle wallpaper
+bind=super,Z,spawn,leectl toggle launcher
+bind=super,delete,spawn,leectl toggle power
+bindl=NONE,XF86AudioRaiseVolume,spawn,leectl volume up
+bindl=NONE,XF86AudioLowerVolume,spawn,leectl volume down
+bindl=NONE,XF86AudioMute,spawn,leectl volume mute
+bindl=NONE,XF86MonBrightnessUp,spawn,leectl brightness up
+bindl=NONE,XF86MonBrightnessDown,spawn,leectl brightness down
+```
+
+### Shell Configuration
+[Autogenerated Example config](https://github.com/leechproject/leech/blob/main/assets/gitrepo/config-example.conf)
+
 > [!IMPORTANT]
 > you need to reload this shell to apply configuration changes
