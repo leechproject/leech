@@ -1,6 +1,6 @@
 <p align="center">
-<img src="./leechlogo.svg" alt="Leech Logo" style="width: 15%;" align="center" />
-<img src="./l33h.svg" alt="Leech TextLogo" style="width: 50%;" align="center" />
+<img src="./assets/gitrepo/leechlogo.svg" alt="Leech Logo" style="width: 15%;" align="center" />
+<img src="./assets/gitrepo/l33h.svg" alt="Leech TextLogo" style="width: 50%;" align="center" />
   <br>
   <br>
 <b>Just Freedom<b/><br>
