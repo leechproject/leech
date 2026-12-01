@@ -26,9 +26,9 @@
 
 ---
 
-### Зависимости (Имена пакетов идентичны Arch Linux)
+## Зависимости (Имена пакетов идентичны Arch Linux)
 
-###### Обязательные
+#### Обязательные
 * python
 * python-gobject
 * python-cairo
@@ -37,7 +37,7 @@
 * python-fabric-git (AUR)(TESTED ON r249.e8162e4)
 * otf-font-awesome
 
-###### Опциональные (для опциональных встроенных функций)
+#### Опциональные (для опциональных встроенных функций)
 
 * wpctl or pactl
 * brightnessctl
@@ -51,19 +51,19 @@
 
 ---
 
-#### Ручная установка
+### Ручная установка
 
 ```sh
 git clone https://github.com/leechproject/leech ~/.config/leech
 ```
-#### Запуск
+### Запуск
 ```sh
 python ~/.config/leech/main/main.py
 ```
 
 ---
 
-### Автозапуск и бинды
+## Автозапуск и бинды
 
 Вам нужно самостоятельно добавить запуск шелла в автозапуск в конфиге своего ВМ.
 **ОПЦИОНАЛЬНО:** создайте алиас для ctl, дабы не приходилось дублировать пути в биндах.
@@ -80,7 +80,7 @@ sudo chmod +x /usr/local/bin/leectl
 
 Дальше, можно будет писать leectl вместо полного пути к файлу.
 
-###### Хелпа CTL
+##### Хелпа CTL
 
 ```sh 
 # leectl = <projectdir>/main/ctl.py
@@ -95,7 +95,7 @@ leectl stats # показывает сколько оперативы хавае
 leectl reload # перезапуск шелла
 ```
 
-###### Примеры биндов
+##### Примеры биндов
 
 ``` 
 # Hyprland (lua)
@@ -128,7 +128,7 @@ bindl=NONE,XF86MonBrightnessUp,spawn,leectl brightness up
 bindl=NONE,XF86MonBrightnessDown,spawn,leectl brightness down
 ```
 
-### Настройка шелла
+## Настройка шелла
 
 [Автоген с комментами](https://github.com/leechproject/leech/blob/main/assets/gitrepo/config-example.conf)
 
