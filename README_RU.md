@@ -9,16 +9,29 @@
 <div align=center>
 
 [![license](https://img.shields.io/github/license/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)](https://github.com/leechproject/leech/blob/main/LICENSE)
-<br>
 ![lastcommit](https://img.shields.io/github/last-commit/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)
 [![poweredby](https://img.shields.io/badge/framework-fabric-white?style=for-the-badge&labelColor=000000&color=ffffff)](https://wiki.ffpy.org/)
-![repo size](https://img.shields.io/github/repo-size/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)<br>
+![repo size](https://img.shields.io/github/repo-size/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)
 ![repo stars](https://img.shields.io/github/stars/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)
 </div>
 <h6 align=center>
 
 [English](https://github.com/leechproject/leech/blob/main/README.md) • Русский
 </h6>
+
+---
+
+## Предпросмотр
+
+https://github.com/user-attachments/assets/0e9e7d6c-be7c-4a10-bd03-221db65fe935
+
+<div align="center">
+  <br />
+  <img width="49%" alt="screenshot-default" src="https://github.com/user-attachments/assets/eb66b17a-cb9d-4cb4-9fe2-ec81de676cba" />
+  <img width="49%" alt="screenshot-undercover" src="https://github.com/user-attachments/assets/f32e2372-f627-4cc5-ace6-4e639d0f19c1" />
+</div>
+
+---
 
 > [!WARNING]
 > * В РАННЕЙ СТАДИИ РАЗРАБОТКИ. Это значит, что могут быть баги. Много. Как те, о которых мы в курсе, та и те, о которых нет.
