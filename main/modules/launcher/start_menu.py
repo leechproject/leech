@@ -70,7 +70,6 @@ class StartFooter:
         self._hover = target
 
     def key(self, key):
-        """A key (arrows already resolved from vim keys) while the footer or its power menu has the focus."""
         if self.menu_open:
             count = len(sl.MENU_ITEMS)
             index = self._hover[1] if self._hover is not None and self._hover[0] == "power-menu" else None

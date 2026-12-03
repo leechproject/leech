@@ -1,9 +1,3 @@
-"""The power profiles menu above the Undercover taskbar (notch.expand.power-profiles.undercover).
-
-Same page and size as the notch's menu, in the bottom right corner: 5 px above the taskbar
-and 5 px from the frame (or the screen edge without a frame).
-"""
-
 import cairo
 import gi
 

@@ -24,10 +24,10 @@ class NoDock:
         return False
 
     def try_pin(self, _app_id):
-        return False, "док отключён в конфиге"
+        return False, "dock is disabled in config"
 
     def try_unpin(self, _app_id):
-        return False, "док отключён в конфиге"
+        return False, "dock is disabled in config"
 
 
 class DetachedDock(NoDock):

@@ -39,7 +39,7 @@ def _load_gl():
             return gl
         except OSError:
             continue
-    raise OSError("libOpenGL не найден")
+    raise OSError("libOpenGL not found")
 
 
 class VideoWindow(Gtk.Window):
@@ -79,7 +79,7 @@ class VideoWindow(Gtk.Window):
     def _on_realize(self, area):
         area.make_current()
         if area.get_error() is not None:
-            print(f"видео-обои: GL недоступен: {area.get_error().message}", file=sys.stderr)
+            print(f"Live Wallpapers: GL unavailable: {area.get_error().message}", file=sys.stderr)
             Gtk.main_quit()
             return
         self._player = libmpv.Player({
@@ -132,7 +132,7 @@ def _watch_stdin(window):
 
 def main():
     if len(sys.argv) < 2:
-        print("использование: wallpaper_video.py ФАЙЛ [paused|play] [X,Y]", file=sys.stderr)
+        print("USAGE: wallpaper_video.py FILE [paused|play] [X,Y]", file=sys.stderr)
         return 2
     place = tuple(int(v) for v in sys.argv[3].split(",")) if len(sys.argv) > 3 else None
     window = VideoWindow(sys.argv[1], len(sys.argv) > 2 and sys.argv[2] == "paused", place)

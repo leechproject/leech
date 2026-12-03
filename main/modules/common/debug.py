@@ -50,7 +50,7 @@ class Rate:
                 self._window_start = now
             self._kinds[kind] += 1
             if sum(self._kinds.values()) == self._threshold + 1:
-                log(self._tag, f"всплеск: больше {self._threshold} в секунду")
+                log(self._tag, f"burst is higher than {self._threshold} at a second")
 
     def _describe(self):
         return ", ".join(f"{kind or '?'}x{count}" for kind, count in self._kinds.most_common(8))
@@ -70,13 +70,13 @@ def watch_tray(watcher):
     changes = Rate("tray", 10)
 
     def added(_watcher, identifier):
-        log("tray", f"добавлен {identifier}")
+        log("tray", f"added {identifier}")
         item = watcher.items.get(identifier)
         if item is not None:
             item.changed.connect(lambda *_: changes.hit(identifier))
 
     watcher.connect("item-added", added)
-    watcher.connect("item-removed", lambda _w, identifier: log("tray", f"удалён {identifier}"))
+    watcher.connect("item-removed", lambda _w, identifier: log("tray", f"deleted {identifier}"))
 
 
 def _arm_watchdog():
@@ -92,7 +92,7 @@ def _start_lag_monitor():
         lag = now - state["last"] - LAG_INTERVAL_MS / 1000
         state["last"] = now
         if lag > LAG_REPORT_SECONDS:
-            log("loop", f"главный цикл опоздал на {lag * 1000:.0f} мс")
+            log("loop", f"The main loop was delayed by {lag * 1000:.0f} ms")
         return True
 
     GLib.timeout_add(LAG_INTERVAL_MS, tick)
@@ -101,7 +101,7 @@ def _start_lag_monitor():
 def start():
     if not ENABLED:
         return
-    log("debug", f"включён, pid {os.getpid()}")
+    log("debug", f"Enabled, pid {os.getpid()}")
     _arm_watchdog()
     GLib.timeout_add(1000, _arm_watchdog)
     _start_lag_monitor()

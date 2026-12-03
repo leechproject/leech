@@ -90,7 +90,7 @@ class SuperTap:
             except OSError as e:
                 debug.log("supertap", f"{path}: {e}")
         if not opened:
-            print("leech: нет доступа к /dev/input (нужна группа input), лаунчер по Super не работает")
+            print("leech: no access to /dev/input (needed input group), Can't open Launcher by Super")
 
     def _run(self):
         opened = {}

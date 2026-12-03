@@ -201,10 +201,6 @@ def _expanded_page(orientation, spacing):
 
 
 class BatteryPage:
-    """The battery and power profiles menu: charge, source and the profile buttons.
-
-    Shown in the notch, or above the Undercover taskbar (notch.expand.power-profiles.undercover).
-    """
 
     def __init__(self):
         page = _expanded_page(Gtk.Orientation.VERTICAL, SP)
@@ -262,7 +258,6 @@ class BatteryPage:
         self.mark(profile)
 
     def start_index(self):
-        """Where arrow keys start: the active profile, else the middle one."""
         names = list(self.buttons)
         return names.index(self.active) if self.active in names else min(1, len(names) - 1)
 
@@ -291,7 +286,6 @@ class Notch(ShapedWindow):
         self._expanded = None
         self._has_windows = False
         self._battery_tick_source = 0
-        # Set by Desk when the power profiles menu lives above the Undercover taskbar.
         self.battery_redirect = None
         self._fallback_cover = self._load_fallback_cover()
         self._idle_text = idle_text(config.IDLE_TEXT)
@@ -365,7 +359,7 @@ class Notch(ShapedWindow):
         h = 0 if INSCRIBED else (SPLIT_IDLE_H if SPLIT and ISLAND else text_h + margin)
         self._idle_h = h
         if os.environ.get("LEECH_DEBUG"):
-            print(f"[notch] idle {w}x{h} (текст {text_w}x{text_h})")
+            print(f"[notch] idle {w}x{h} (text {text_w}x{text_h})")
         return (w, h)
 
     def _expanded_page(self, orientation, spacing):
@@ -455,7 +449,7 @@ class Notch(ShapedWindow):
             self.battery_redirect()
             return None
         if name not in self._menus:
-            return f"меню {name} отключено в конфиге"
+            return f"menu {name} disabled in config"
         self._expanded = None if self._expanded == name else name
         if self._expanded == "battery":
             self._refresh_battery()
@@ -557,7 +551,7 @@ class Notch(ShapedWindow):
         return False
 
     def _do(self, action):
-        debug.log("notch", f"действие {getattr(action, '__name__', action)}")
+        debug.log("notch", f"action {getattr(action, '__name__', action)}")
         self.close()
         action()
 
@@ -723,7 +717,6 @@ class Notch(ShapedWindow):
     def _on_draw(self, area, cr):
         if not config.NOTCH_OUTLINE:
             return self._paint(area, cr)
-        # На кадр — целые края: обводка на полупикселе размывается в серый.
         w, h = self._w, self._h
         x0, x1 = snap_centered(area.get_allocated_width(), w)
         self._w, self._h = x1 - x0, round(h)
@@ -783,8 +776,7 @@ class Notch(ShapedWindow):
             path = lambda c: rounded_rect(c, x0, BODY_TOP, self._w, self._h, radius)
             stroke_inside(cr, path, path, theme.outline_layers(), config.OUTLINE_THICKNESS)
             return
-        # Вырез в рамке и челка в баре: обводка только по свободному краю, там, где челка
-        # сливается с рамкой или баром, её нет.
+
         below = self._h + config.BAR_OFFSET - FRAME if INSCRIBED else self._h
         if below < 1:
             return
@@ -820,7 +812,7 @@ class Notch(ShapedWindow):
         r, g, b, a = theme.bg("#notch-idle-plate")
         cr.set_source_rgba(r, g, b, a * self._idle_alpha)
         plate_radius = theme.radius("#notch-idle-plate")
-        rounded_rect(cr, x0 + gap, top + gap, w, h, h / 2 if PILL_PLATE else min(plate_radius, w / 2, h / 2))
+        rounded_rect(cr, x0 + gap, top + gap, w, h, h / 5 if PILL_PLATE else min(plate_radius, w / 5, h / 5))
         cr.fill()
         layout = self._area.create_pango_layout(self._idle_text)
         text_w, text_h = layout.get_pixel_size()

@@ -1,5 +1,3 @@
-"""Arrow-key navigation between CC buttons by their on-screen rectangles."""
-
 _AXES = {"left": (0, -1), "right": (0, 1), "up": (1, -1), "down": (1, 1)}
 
 
@@ -9,12 +7,6 @@ def _span(rect, axis):
 
 
 def step(rects, current, direction):
-    """Index of the nearest rectangle from rects[current] in direction, or None.
-
-    Candidates must lie entirely beyond the current one along the axis. Among
-    them a candidate overlapping the current one across the axis wins, then the
-    smallest gap along the axis, then the smallest offset of the centres across it.
-    """
     axis, sign = _AXES[direction]
     cross = 1 - axis
     lo, hi = _span(rects[current], axis)

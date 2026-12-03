@@ -165,9 +165,9 @@ class HyprlandWorkspaces:
         for dialect in order:
             reply = self._command(LAYER_RULE_DIALECTS[dialect])
             if reply_ok(reply):
-                debug.log("hypr", f"правило no_anim для leech-* применено ({dialect})")
+                debug.log("hypr", f"rule no_anim for leech-* applied ({dialect})")
                 return
-        print(f"leech: не удалось отключить анимацию слоёв Hyprland: {reply.strip()[:200]}")
+        print(f"leech: failed to disable layer animations Hyprland: {reply.strip()[:200]}")
 
     def goto(self, workspace_id):
         threading.Thread(target=self._goto, args=(int(workspace_id),), daemon=True).start()
@@ -180,7 +180,7 @@ class HyprlandWorkspaces:
             if reply_ok(reply):
                 self._dialect = dialect
                 return
-        debug.log("hypr", f"переключение на воркспейс {workspace_id} не удалось: {reply.strip()[:200]}")
+        debug.log("hypr", f"switch to workspace {workspace_id} failed: {reply.strip()[:200]}")
 
     def output_scale(self):
         try:
@@ -205,7 +205,7 @@ class HyprlandWorkspaces:
             try:
                 return _socket_request(path, command)
             except OSError as e:
-                debug.log("hypr", f"сокет запросов недоступен ({e}), использую hyprctl")
+                debug.log("hypr", f"request socket is unavailable ({e}), using hyprctl")
         try:
             return _hyprctl(command)
         except (OSError, subprocess.SubprocessError) as e:
@@ -226,15 +226,15 @@ class HyprlandWorkspaces:
                 try:
                     self._layout = main_layout(self._query("devices"))
                 except (ValueError, KeyError, TypeError, AttributeError) as e:
-                    debug.log("hypr", f"раскладка не прочитана: {e!r}")
+                    debug.log("hypr", f"failed to read layout: {e!r}")
             try:
                 state = make_state(self._query("activeworkspace"), self._query("workspaces"), self._query("clients"),
                                    self._query("monitors"), self._layout or "")
             except (ValueError, KeyError, TypeError) as e:
-                debug.log("hypr", f"refresh упал: {e!r}")
+                debug.log("hypr", f"refresh was dropped: {e!r}")
                 continue
-            debug.log("hypr", f"refresh {(time.monotonic() - started) * 1000:.1f} мс после "
-                              f"{self._last_event or 'старта'}, схлопнуто событий: {coalesced}")
+            debug.log("hypr", f"refresh {(time.monotonic() - started) * 1000:.1f} ms after "
+                              f"{self._last_event or 'start'}, events killed: {coalesced}")
             GLib.idle_add(self._emit, state)
 
     def _emit(self, state):
@@ -267,7 +267,7 @@ class HyprlandWorkspaces:
                                 self._coalesced += 1
                                 self._dirty.set()
                 except OSError as e:
-                    debug.log("hypr", f"сокет событий: {e}")
+                    debug.log("hypr", f"event socket: {e}")
             time.sleep(1)
 
 

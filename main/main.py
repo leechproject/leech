@@ -156,7 +156,7 @@ class Shell:
         names = frozenset(m.name for m in state.monitors)
         if names != self._names and not self._restarting:
             self._restarting = True
-            debug.log("monitors", f"набор мониторов изменился: {sorted(names)}, перезапуск")
+            debug.log("monitors", f"The number of monitors has changed: {sorted(names)}, reloading")
             GLib.timeout_add(500, _restart)
             return
         focused = next((m.name for m in state.monitors if m.focused), None)
@@ -199,7 +199,7 @@ class Shell:
     def handle(self, command):
         parts = command.split()
         if not parts:
-            return "пустая команда"
+            return "empty command"
         head = parts[0]
         if parts[:2] in (["toggle", "cc"], ["toggle", "cc-full"]):
             return self._call(self.cc, "cc", lambda: self.toggle_cc(1 if parts[1] == "cc" else 2))
@@ -233,19 +233,19 @@ class Shell:
             return self._call(self.controls, "cc", lambda: self.controls.step_volume(1 if parts[1] == "up" else -1))
         if head == "brightness" and len(parts) == 2 and parts[1] in ("up", "down"):
             return self._call(self.controls, "cc", lambda: self.controls.step_brightness(1 if parts[1] == "up" else -1))
-        return f"неизвестная команда: {command}"
+        return f"unknown command: {command}"
 
     def reload(self):
         problems = loader.check(config.CONFIG_FILE, config.ROOT)
         GLib.timeout_add(150, _restart)
-        name = config.CONFIG_FILE.name if config.CONFIG_FILE else "конфиг"
+        name = config.CONFIG_FILE.name if config.CONFIG_FILE else "config"
         lines = [f"{name}: {problem}" for problem in problems]
-        return "\n".join(lines + ["перезапуск"]) if lines else "перезапуск"
+        return "\n".join(lines + ["reloading"]) if lines else "reloading"
 
     @staticmethod
     def _call(module, name, action):
         if module is None:
-            return f"модуль {name} отключён в конфиге"
+            return f"module {name} turned off in config"
         return action()
 
     def start(self):

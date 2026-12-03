@@ -1,12 +1,3 @@
-"""Geometry and colours of the record panel (pure, no GTK).
-
-The panel plate holds, left to right, the record/stop button, the pause button
-(only while recording) and the timer; on the right lies the panel's own tray, a
-plate that grows leftwards from its toggle and reveals the microphone and
-audio switches. Buttons and the tray plate stand PAD from the panel's edges, the
-tray's items ITEM_PAD from the tray plate's edges and from each other.
-"""
-
 from modules.common import theme
 
 PLATE_H = 44
@@ -29,7 +20,6 @@ def tray_rect(width, progress):
 
 
 def rects(width, recording, tray_open):
-    """Pressable elements, in keyboard order, as {name: (x, y, w, h)}."""
     out = {"record": (PAD, PAD, BUTTON, BUTTON)}
     if recording:
         out["pause"] = (2 * PAD + BUTTON, PAD, BUTTON, BUTTON)
@@ -51,10 +41,6 @@ def hit(width, recording, tray_open, x, y):
 
 
 def selector(name, recording, on, highlighted):
-    """The style.css rule (theme.py) of one element. on: a tray switch is on. Tray items never invert.
-
-    Highlight (hover or arrow focus): an element that is not on lightens, one that is on greys.
-    """
     if name in ("tray",) + TRAY_ITEMS:
         return "#cc-record-item" + (".on" if on else "") + (".hover" if highlighted else "")
     if highlighted:
@@ -63,5 +49,4 @@ def selector(name, recording, on, highlighted):
 
 
 def panel_selector(recording):
-    """The panel plate; its color is for the timer and the message."""
     return "#cc-record.recording" if recording else "#cc-record"

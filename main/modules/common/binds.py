@@ -53,8 +53,6 @@ def matches(bind, event):
             (state & ~MODIFIER_MASKS["SUPER"]) == (wanted & ~MODIFIER_MASKS["SUPER"])
     return state == wanted
 
-
-# vim-keybinds: h j k l act as arrows; the Cyrillic letters on the same keys (ЙЦУКЕН) too.
 _VIM = {}
 for _names, _arrow in ((("h", "Cyrillic_er"), Gdk.KEY_Left), (("j", "Cyrillic_o"), Gdk.KEY_Down),
                        (("k", "Cyrillic_el"), Gdk.KEY_Up), (("l", "Cyrillic_de"), Gdk.KEY_Right)):
@@ -63,12 +61,10 @@ for _names, _arrow in ((("h", "Cyrillic_er"), Gdk.KEY_Left), (("j", "Cyrillic_o"
 
 
 def vim_arrow(keyval, state, enabled):
-    """The arrow keyval h/j/k/l stand for when enabled and pressed without modifiers, else None."""
     if not enabled or state & _RELEVANT:
         return None
     return _VIM.get(Gdk.keyval_to_lower(keyval))
 
 
 def nav_key(event):
-    """event.keyval with h/j/k/l turned into arrows when vim-keybinds is on."""
     return vim_arrow(event.keyval, event.state, config.VIM_KEYBINDS) or event.keyval

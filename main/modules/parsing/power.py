@@ -53,12 +53,12 @@ def fallback_command(verb):
 def _fallback(method, reason):
     command = fallback_command(_VERBS[method])
     if command is None:
-        _report(f"{method} не удался ({reason}), запасной команды нет")
+        _report(f"{method} failed ({reason}), no fallback command")
         return
-    debug.log("power", f"{method} через logind не удался ({reason}), пробую {' '.join(command)}")
-    _write_log(f"{method} через logind не удался ({reason}), пробую {' '.join(command)}")
+    debug.log("power", f"{method} through logind failed ({reason}), trying {' '.join(command)}")
+    _write_log(f"{method} through logind failed ({reason}), trying {' '.join(command)}")
     if DRY_RUN:
-        _report(f"{method} не удался: logind — {reason}; dry-run, {' '.join(command)} не запускался")
+        _report(f"{method} failed: logind — {reason}; dry-run, {' '.join(command)} was not runned")
         return
 
     def work():
@@ -69,7 +69,7 @@ def _fallback(method, reason):
             return
         if result.returncode != 0:
             detail = (result.stderr or result.stdout).strip() or f"код {result.returncode}"
-            GLib.idle_add(_report, f"{method} не удался: logind — {reason}; {' '.join(command)} — {detail}")
+            GLib.idle_add(_report, f"{method} failed: logind — {reason}; {' '.join(command)} — {detail}")
 
     threading.Thread(target=work, daemon=True).start()
 
@@ -80,14 +80,14 @@ def _logind(method):
     def done(connection, result, _data):
         try:
             reply = connection.call_finish(result)
-            debug.log("power", f"logind {method}: принято {reply.unpack() if reply else ''}")
+            debug.log("power", f"logind {method}: accepted {reply.unpack() if reply else ''}")
         except GLib.Error as e:
             _fallback(method, e.message)
 
     try:
         bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
     except GLib.Error as e:
-        _fallback(method, f"нет system bus: {e.message}")
+        _fallback(method, f"no system bus: {e.message}")
         return
     if DRY_RUN:
         name, args = f"Can{method}{'Fail' if DRY_RUN == 'fail' else ''}", None

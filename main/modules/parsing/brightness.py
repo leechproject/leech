@@ -107,7 +107,7 @@ def _backends():
 
 def _describe(error):
     if isinstance(error, subprocess.CalledProcessError):
-        return (error.stderr or b"").decode(errors="replace").strip() or f"код {error.returncode}"
+        return (error.stderr or b"").decode(errors="replace").strip() or f"code {error.returncode}"
     return getattr(error, "message", None) or str(error)
 
 
@@ -129,10 +129,10 @@ def write(percent):
         actual = _read_int(_BASE / name / "brightness")
         if actual == raw:
             if _preferred != label:
-                debug.log("brightness", f"бэкенд {label}")
+                debug.log("brightness", f"backend {label}")
                 _preferred = label
             return actual
-        _report(f"{label}: записано {raw}, в sysfs {actual}")
+        _report(f"{label}: wrote {raw}, в sysfs {actual}")
     return None
 
 
@@ -145,7 +145,7 @@ def watch(callback):
         stream = open(path, "rb", buffering=0)
         stream.read()
     except OSError as e:
-        _report(f"не слежу за {path}: {e}")
+        _report(f"don’t tracking {path}: {e}")
         return False
     maximum = _read_int(_BASE / name / "max_brightness") or 0
 

@@ -182,7 +182,6 @@ class PickerWindow(ShapedWindow):
             return False
         x0, x1, h = self._shape
         if config.PICKER_OUTLINE:
-            # Целые края: обводка на полупикселе размывается в серый.
             x0, x1, h = round(x0), round(x1), round(h)
         cr.save()
         if DETACHED:

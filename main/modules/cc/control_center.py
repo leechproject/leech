@@ -740,21 +740,21 @@ class ControlCenter(ShapedWindow):
     def on_notification(self, n):
         dnd = self._dnd and not (n.local and n.critical)
         if dnd and not config.DND_TO_LIST:
-            debug.log("notify", f"id={n.id} отброшено: dnd, ignore-dnd-inlist = n")
+            debug.log("notify", f"id={n.id} denied: dnd, ignore-dnd-inlist = n")
             return
         self._add_history(n)
         if not config.PUSH_ALLOWED:
-            debug.log("notify", f"id={n.id} только в список: push-allowed = n")
+            debug.log("notify", f"id={n.id} only in list: push-allowed = n")
             return
         if dnd or self._has_fullscreen or self._flooding or self._level == 2:
-            debug.log("notify", f"id={n.id} только в список: dnd={dnd} fullscreen={self._has_fullscreen} "
+            debug.log("notify", f"id={n.id} only in list: dnd={dnd} fullscreen={self._has_fullscreen} "
                                 f"flooding={self._flooding} level={self._level}")
             return
         if self._level == 0 and self._guard is not None and self._guard.register(n):
-            debug.log("notify", f"id={n.id} сработал флуд-гард")
+            debug.log("notify", f"id={n.id} called floodguard")
             self._start_flood()
         else:
-            debug.log("notify", f"id={n.id} пуш, level={self._level}")
+            debug.log("notify", f"id={n.id} push, level={self._level}")
             self._show_push(n)
 
     def remove_notification(self, nid):
@@ -927,7 +927,6 @@ class ControlCenter(ShapedWindow):
         self._sync_record_button()
 
     def _sync_record_button(self):
-        # The toggle stays on while its panel is shown, and while a recording runs.
         self._rec_btn.set_on(self._panel_open or self._recorder.active())
 
     def debug_press(self, name):
@@ -984,8 +983,6 @@ class ControlCenter(ShapedWindow):
             GLib.source_remove(self._kbd_relax)
             self._kbd_relax = 0
         if want:
-            # Take the keyboard at once (the CC is usually opened by a bind), then relax so
-            # the pointer keeps working on other layer surfaces (see layerkeys.RELAX).
             layerkeys.set_keyboard(self, "exclusive")
             self._kbd_relax = GLib.timeout_add(180, self._relax_keyboard)
         else:
@@ -1029,8 +1026,6 @@ class ControlCenter(ShapedWindow):
             return True
         return False
 
-    # Keyboard focus: ("btn", index) in the button block, ("rec", name) in the open record panel;
-    # on stage 2 also ("cal",) and ("card", nid).
     def _button_focus(self):
         if not self._nav_buttons:
             return None
@@ -1043,7 +1038,6 @@ class ControlCenter(ShapedWindow):
         return self._button_focus()
 
     def _nav_targets(self):
-        """Focus targets of the button block and the record panel with their rects in block coordinates."""
         targets = [("btn", index) for index in range(len(self._nav_buttons))]
         rects = list(self._nav_rects)
         if self._panel_open and self._rec_panel.get_mapped():
@@ -1118,7 +1112,6 @@ class ControlCenter(ShapedWindow):
         if kind in ("btn", "rec"):
             targets, rects = self._nav_targets()
             if focus not in targets:
-                # The focused panel element went away (recording stopped, panel closed).
                 self._set_focus(("rec", "record") if self._panel_open else self._record_button_focus())
                 return
             index = keynav.step(rects, targets.index(focus), direction)
@@ -1164,8 +1157,6 @@ class ControlCenter(ShapedWindow):
         else:
             self._dismiss(focus[1])
 
-    # Shift+Enter: a tap opens the context menu of the row under focus in the Wi-Fi/Bluetooth menu;
-    # holding it opens that menu from a focused Wi-Fi/Bluetooth button or closes it when open.
     def _start_hold(self, event):
         source = GLib.timeout_add(HOLD_MS, self._on_hold)
         self._hold = (Gdk.keyval_to_lower(event.keyval), source)
@@ -1255,7 +1246,7 @@ class ControlCenter(ShapedWindow):
         if path:
             self._server.notify_local("Screenshot saved", str(path), "camera-photo")
         else:
-            self._server.notify_local("Screenshot failed", "grim не смог сделать снимок", "dialog-error")
+            self._server.notify_local("Screenshot failed", "grim failed to screenshot", "dialog-error")
 
     def _refresh_once(self):
         self._refresh_states()
@@ -1314,7 +1305,7 @@ class ControlCenter(ShapedWindow):
         if config.UNDERCOVER:
             level = 2
         if level not in config.CC_STAGES:
-            return f"стадия {level} КЦ отключена в конфиге"
+            return f"Stage {level} CC is turned off in config"
         if self._flooding:
             return None
         self._set_level(0 if self._level == level else level)
@@ -1708,7 +1699,6 @@ class ControlCenter(ShapedWindow):
     def _on_draw(self, area, cr):
         if not config.CC_OUTLINE:
             return self._paint(area, cr)
-        # На кадр — целые размеры: обводка на полупикселе размывается в серый.
         w, h = self._w, self._h
         self._w, self._h = round(w), round(h)
         try:
@@ -1755,7 +1745,6 @@ class ControlCenter(ShapedWindow):
         corner_path(cr, width, height, self._w, self._h, near, edge, config.RADIUS, top=far)
         cr.fill()
         if config.CC_OUTLINE:
-            # Только свободный край: вдоль рамки обводки нет.
             stroke_inside(
                 cr, lambda c: corner_path(c, width, height, self._w, self._h, near, edge, config.RADIUS, top=far),
                 lambda c: corner_edge_path(c, width, height, self._w, self._h, near, edge, config.RADIUS, top=far),

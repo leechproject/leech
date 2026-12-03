@@ -38,7 +38,6 @@ class AttachedEdge:
         return -value if self.top else value
 
     def outline_body(self, cr, width, height, x0, x1, h, detached, frame=None):
-        """Обводка тела, растущего от этого края: плашки целиком, выреза — только по свободному краю."""
         cr.save()
         if detached:
             plate = lambda c: rounded_rect(c, x0, self.body_y(height, h, frame), x1 - x0, h,

@@ -107,7 +107,7 @@ def _socket_path():
 def _request(command):
     path = _socket_path()
     if not path:
-        raise OSError("MANGO_INSTANCE_SIGNATURE не задан")
+        raise OSError("MANGO_INSTANCE_SIGNATURE not specified")
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
         s.settimeout(REQUEST_TIMEOUT)
         s.connect(path)
@@ -159,7 +159,7 @@ class MangoWorkspaces:
         try:
             _request(goto_command(index, output))
         except (OSError, ValueError, TypeError) as e:
-            debug.log("mango", f"переключение на тег {index} ({output}) не удалось: {e!r}")
+            debug.log("mango", f"tag switch {index} ({output}) failed: {e!r}")
 
     def output_scale(self):
         try:
@@ -186,10 +186,10 @@ class MangoWorkspaces:
             try:
                 state = make_state(monitors, clients, self._remembered)
             except (ValueError, KeyError, TypeError) as e:
-                debug.log("mango", f"refresh упал: {e!r}")
+                debug.log("mango", f"refresh dropped: {e!r}")
                 continue
-            debug.log("mango", f"refresh {(time.monotonic() - started) * 1000:.1f} мс после "
-                               f"{self._last_event or 'старта'}, схлопнуто событий: {coalesced}")
+            debug.log("mango", f"refresh {(time.monotonic() - started) * 1000:.1f} ms after "
+                               f"{self._last_event or 'start'}, events killed: {coalesced}")
             GLib.idle_add(self._emit, state)
 
     def _emit(self, state):
@@ -229,7 +229,7 @@ class MangoWorkspaces:
                                 self._coalesced += 1
                                 self._dirty.set()
                 except OSError as e:
-                    debug.log("mango", f"поток {stream}: {e}")
+                    debug.log("mango", f"stream {stream}: {e}")
             time.sleep(1)
 
 

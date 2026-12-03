@@ -79,7 +79,7 @@ class Player:
         locale.setlocale(locale.LC_NUMERIC, "C")
         self._handle = lib.mpv_create()
         if not self._handle:
-            raise OSError("mpv_create не удался")
+            raise OSError("mpv_create failed")
         self._render = ctypes.c_void_p()
         self._keep = []
         for name, value in options.items():

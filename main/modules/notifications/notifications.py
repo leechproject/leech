@@ -100,7 +100,7 @@ class NotificationServer:
 
     @staticmethod
     def _name_lost(_conn, _name):
-        print("уведомления: имя org.freedesktop.Notifications занято другим демоном (mako/dunst/swaync?)")
+        print("notifications: name org.freedesktop.Notifications occupied by other daemon (mako/dunst/swaync?)")
 
 
     def _method_call(self, _conn, _sender, _path, _iface, method, params, invocation):
@@ -111,7 +111,7 @@ class NotificationServer:
         elif method == "Notify":
             app_name, replaces_id, app_icon, summary, body, _actions, hints, timeout = params.unpack()
             notification = self._make(app_name, replaces_id, app_icon, summary, body, hints, timeout)
-            debug.log("notify", f"входящее id={notification.id} replaces={replaces_id} "
+            debug.log("notify", f"incoming id={notification.id} replaces={replaces_id} "
                                 f"replaced={notification.replaced} app={app_name!r} "
                                 f"entry={hints.get('desktop-entry', '')!r} timeout={timeout} "
                                 f"summary={notification.summary!r}")
@@ -151,6 +151,6 @@ class NotificationServer:
     def notify_local(self, summary, body="", icon_name="", critical=False):
         hints = {"urgency": URGENCY_CRITICAL} if critical else {}
         notification = self._make("leech", 0, icon_name, summary, body, hints, -1, local=True)
-        debug.log("notify", f"локальное id={notification.id} summary={notification.summary!r}")
+        debug.log("notify", f"local id={notification.id} summary={notification.summary!r}")
         self._on_notify(notification)
         return notification

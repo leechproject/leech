@@ -84,10 +84,6 @@ class _Toggle(Gtk.DrawingArea):
 
 
 def watch_outside_press(inside, callback):
-    """Зовёт callback при нажатии кнопки мыши в окне виджета inside, но вне его самого.
-
-    Жест в фазе захвата ничего не забирает: нажатие доходит до кнопки, по которой кликнули.
-    """
     state = {}
 
     def on_press(gesture, _n_press, x, y):

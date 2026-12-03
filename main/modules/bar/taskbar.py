@@ -191,7 +191,6 @@ class Taskbar(Window):
 
     def toggle_tray(self):
         self._tray_open = not self._tray_open
-        # Undercover tray: the toggle inverts while its window is open, like the clock and profiles buttons.
         context = self._tray_plate.get_style_context()
         (context.add_class if self._tray_open else context.remove_class)("on")
         self._toggle.queue_draw()

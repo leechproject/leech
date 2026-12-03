@@ -42,7 +42,7 @@ def register(paths):
         return []
     lib = _library()
     if lib is None:
-        print("leech: libfontconfig не найдена, шрифты из конфига не подключены", file=sys.stderr)
+        print("leech: libfontconfig not found, fonts was not applied", file=sys.stderr)
         return []
     config = lib.FcConfigGetCurrent()
     families = []
@@ -50,10 +50,10 @@ def register(paths):
         encoded = str(path).encode()
         family = _family(lib, encoded)
         if family is None:
-            print(f"leech: {path} не похож на файл шрифта", file=sys.stderr)
+            print(f"leech: {path} seems like its not a font file", file=sys.stderr)
             continue
         if not lib.FcConfigAppFontAddFile(config, encoded):
-            print(f"leech: fontconfig не принял {path}", file=sys.stderr)
+            print(f"leech: fontconfig not accepted {path}", file=sys.stderr)
             continue
         if family not in families:
             families.append(family)

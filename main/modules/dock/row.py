@@ -75,7 +75,7 @@ class DockRow:
         for app_id in apps.read_pinned():
             info = apps.lookup(app_id)
             if info is None:
-                print(f"dock: нет приложения {app_id}")
+                print(f"dock: no app {app_id}")
                 continue
             pinned.append(info)
         self._pinned = pinned
@@ -190,26 +190,26 @@ class DockRow:
     def try_pin(self, app_id):
         info = apps.lookup(app_id)
         if info is None:
-            return False, f"нет такого приложения: {app_id} (поиск: python ctl.py apps {app_id})"
+            return False, f"no app: {app_id} (search: python ctl.py apps {app_id})"
         ids = apps.read_pinned()
         desktop_id = apps.normalize(app_id)
         if desktop_id in ids:
-            return False, f"уже закреплено: {info.get_name()}"
+            return False, f"already pinned: {info.get_name()}"
         apps.write_pinned(ids + [desktop_id])
         self._schedule_reload()
-        return True, f"закреплено: {info.get_name()}"
+        return True, f"pinned: {info.get_name()}"
 
     def try_unpin(self, app_id):
         ids = apps.read_pinned()
         desktop_id = apps.normalize(app_id)
         if desktop_id not in ids:
-            return False, f"не закреплено: {app_id}"
+            return False, f"not pinned: {app_id}"
         apps.write_pinned([i for i in ids if i != desktop_id])
         self._schedule_reload()
-        return True, f"откреплено: {app_id}"
+        return True, f"unpinned: {app_id}"
 
     def pins(self):
-        return "\n".join(apps.read_pinned()) or "(ничего не закреплено)"
+        return "\n".join(apps.read_pinned()) or "(nothing was pinned)"
 
     def pinned_count(self):
         return len(self._pinned)

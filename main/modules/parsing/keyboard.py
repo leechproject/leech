@@ -58,12 +58,10 @@ CAPS_RESCAN_TICKS = 25
 
 
 def caps_lock_leds(root=LEDS):
-    """Файлы яркости светодиодов Caps Lock всех клавиатур (`inputN::capslock`)."""
     return sorted(root.glob("*::capslock/brightness"))
 
 
 def caps_lock_on(paths):
-    """Caps Lock включён, если горит светодиод хотя бы одной клавиатуры."""
     for path in paths:
         try:
             if int(path.read_text().strip() or 0) > 0:
@@ -78,12 +76,6 @@ def layout_text(layout, caps):
 
 
 class CapsLockWatch:
-    """Следит за светодиодом Caps Lock. Его ставит композитор, поэтому способ одинаков для любого WM.
-
-    sysfs светодиодов не шлёт уведомлений, поэтому опрос: чтение файла в пару байт раз в 200 мс.
-    Список клавиатур перечитывается раз в 5 с (подключение новой клавиатуры).
-    """
-
     def __init__(self):
         self.on = False
         self._callbacks = []

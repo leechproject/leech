@@ -95,7 +95,7 @@ def launcher_widget(icon=None):
             image.set_size_request(size, size)
             return image
         except GLib.Error as e:
-            print(f"leech: иконка лаунчера {icon.path}: {e.message}")
+            print(f"leech: Launcher icon {icon.path}: {e.message}")
             if icon is not config.LAUNCHER_BUTTON_ICON:
                 return launcher_widget(config.LAUNCHER_BUTTON_ICON)
     return _glyph(ICON_FALLBACK_LAUNCHER)
@@ -111,7 +111,6 @@ def show_layout(box, label, layout):
 
 
 class LayoutIndicator:
-    """Индикатор раскладки: при включённом Caps Lock буквы заглавные (`en` → `EN`)."""
 
     def __init__(self, box, label, shown):
         self._box, self._label = box, label

@@ -46,7 +46,6 @@ NO_TEXT_MODS = (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK | Gdk
 
 
 def _item(on, hover):
-    """The style.css rule of a row or header button: on = connected / switched on."""
     return "#cc-net-item" + (".on" if on else "") + (".hover" if hover else "")
 
 

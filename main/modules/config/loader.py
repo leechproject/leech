@@ -59,11 +59,11 @@ def _resolve(param, entry, ctx, where, problems):
         try:
             return _parse_value(param, entry.raw, ctx)
         except Invalid as e:
-            problems.append(Problem(entry.line, f"{where}: {e}; используется значение по умолчанию"))
+            problems.append(Problem(entry.line, f"{where}: {e}; using default value"))
     try:
         return _parse_value(param, param.default, ctx)
     except Invalid as e:
-        problems.append(Problem(0, f"{where}: значение по умолчанию недоступно ({e})"))
+        problems.append(Problem(0, f"{where}: default value unavailable ({e})"))
         return None
 
 
@@ -75,7 +75,7 @@ def _note_unsupported(spec, entry, value, ctx, path, problems):
     except Invalid:
         default = None
     if value != default:
-        problems.append(Problem(entry.line, f"{path}: пока не поддерживается, значение не применяется"))
+        problems.append(Problem(entry.line, f"{path}: not supported for now"))
 
 
 def _apply_refs(values, problems, where):
@@ -83,7 +83,7 @@ def _apply_refs(values, problems, where):
         if isinstance(value, Ref):
             target = values.get(value.key)
             if isinstance(target, Ref):
-                problems.append(Problem(0, f"{where}.{key}: ссылка на ссылку не поддерживается"))
+                problems.append(Problem(0, f"{where}.{key}: link to a link is not supported"))
                 target = None
             if isinstance(target, Icon) and INVERT in value.modifiers:
                 target = replace(target, invert=not target.invert)
@@ -107,19 +107,19 @@ def _walk(schema, section, ctx, where, problems):
             continue
         entry = section.entries.get(key) if section else None
         if entry is not None and entry.quoted and not spec.named:
-            problems.append(Problem(entry.line, f"{path}: кавычки у этого ключа не нужны"))
+            problems.append(Problem(entry.line, f"{path}: unexpected quotes"))
         values[key] = _resolve(spec, entry, ctx, path, problems)
         _note_unsupported(spec, entry, values[key], ctx, path, problems)
-    _apply_refs(values, problems, where or "конфиг")
+    _apply_refs(values, problems, where or "config")
     if section is None:
         return values
-    place = where or "корне"
+    place = where or "root"
     for key, entry in section.entries.items():
         spec = schema.get(key)
         if isinstance(spec, dict):
-            problems.append(Problem(entry.line, f"«{key}» — секция, ожидается «{key} {{ ... }}»"))
+            problems.append(Problem(entry.line, f"«{key}» — section, expecting «{key} {{ ... }}»"))
         elif spec is None or isinstance(spec, Rows):
-            problems.append(Problem(entry.line, f"неизвестный параметр «{key}» в «{place}»"))
+            problems.append(Problem(entry.line, f"unknown parameter «{key}» в «{place}»"))
     for key, sub in section.sections.items():
         spec = schema.get(key)
         if isinstance(spec, dict):
@@ -127,11 +127,11 @@ def _walk(schema, section, ctx, where, problems):
         if row_spec is not None and ROW_SECTION.match(key):
             values[key] = _row({}, sub, ctx, f"{where}.{key}", problems, row_spec)
         elif spec is not None:
-            problems.append(Problem(sub.line, f"«{key}» — параметр, а не секция"))
+            problems.append(Problem(sub.line, f"«{key}» — parameter, not a section"))
         else:
-            problems.append(Problem(sub.line, f"неизвестная секция «{key}» в «{place}»"))
+            problems.append(Problem(sub.line, f"unknown section «{key}» в «{place}»"))
     for item in section.items:
-        problems.append(Problem(item.line, f"кастомные элементы («{item.name}(...)») допустимы только в рядах cc"))
+        problems.append(Problem(item.line, f"custom elements («{item.name}(...)») can be used only in CC section"))
     return values
 
 
@@ -155,10 +155,10 @@ def _row(schema, section, ctx, where, problems, row_spec):
             row.named[key] = _resolve(spec, entry, ctx, f"{where}.{key}", problems)
             _note_unsupported(spec, entry, row.named[key], ctx, f"{where}.{key}", problems)
         else:
-            problems.append(Problem(entry.line, f"неизвестный элемент «{key}» в «{where}» "
+            problems.append(Problem(entry.line, f"unknown element «{key}» in «{where}» "
                                                 f"(есть {', '.join(row_spec.names)})"))
     for sub in section.sections.values():
-        problems.append(Problem(sub.line, f"в ряду «{where}» не может быть секций"))
+        problems.append(Problem(sub.line, f"in «{where}» can't be sections"))
     for item in section.items:
         try:
             custom = parse_custom(item, ctx)
@@ -239,19 +239,19 @@ def report(problems, path):
 def load(path, base_dir):
     if path is None:
         settings, problems = evaluate("", base_dir)
-        report(problems, "встроенные значения")
+        report(problems, "default values")
         return settings, problems
     path = Path(path)
     if not path.exists():
         try:
             path.write_text(default_text())
-            print(f"leech: записан конфиг по умолчанию {path}", file=sys.stderr)
+            print(f"leech: writen default config {path}", file=sys.stderr)
         except OSError as e:
-            print(f"leech: не удалось записать {path}: {e}", file=sys.stderr)
+            print(f"leech: failed to write {path}: {e}", file=sys.stderr)
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError as e:
-        print(f"leech: не удалось прочитать {path}: {e}; используются значения по умолчанию", file=sys.stderr)
+        print(f"leech: failed to read {path}: {e}; using default values", file=sys.stderr)
         text = ""
     settings, problems = evaluate(text, base_dir)
     report(problems, path.name)
@@ -264,7 +264,7 @@ def check(path, base_dir):
     try:
         text = Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError as e:
-        return [f"не удалось прочитать: {e}"]
+        return [f"failed to read: {e}"]
     return evaluate(text, base_dir)[1]
 
 

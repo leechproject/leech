@@ -154,7 +154,7 @@ class FullscreenWatcher:
                     if replies:
                         s.sendall(replies)
                     if table.supported is False:
-                        debug.log("toplevels", f"{MANAGER_INTERFACE} не поддерживается, fullscreen не определяется")
+                        debug.log("toplevels", f"{MANAGER_INTERFACE} not supported, fullscreen cannot be determined")
                         self.supported = False
                         return
                     self.supported = table.supported
@@ -163,5 +163,5 @@ class FullscreenWatcher:
                         self.fullscreen = current
                         self._on_change()
         except (OSError, ConnectionError, struct.error) as e:
-            debug.log("toplevels", f"соединение с wayland: {e!r}")
+            debug.log("toplevels", f"connect with wayland: {e!r}")
         self.supported = False

@@ -50,10 +50,10 @@ def _escape(text, i):
         width = 4 if nxt == "u" else 8
         digits = text[i + 2:i + 2 + width]
         if len(digits) != width or any(c not in "0123456789abcdefABCDEF" for c in digits):
-            raise Invalid(f"\\{nxt} ждёт {width} hex-цифр")
+            raise Invalid(f"\\{nxt} expecting {width} hex")
         code = int(digits, 16)
         if code > 0x10FFFF:
-            raise Invalid(f"\\{nxt}{digits} вне диапазона Unicode")
+            raise Invalid(f"\\{nxt}{digits} out of range Unicode")
         return chr(code), i + 2 + width
     if nxt == "n":
         return "\n", i + 2
@@ -84,7 +84,7 @@ def scan(text):
                     out.append(text[j])
                     j += 1
             if j >= n:
-                raise Invalid(f"не закрыта кавычка {ch}")
+                raise Invalid(f"quote not closed {ch}")
             pieces.append(("quoted", "".join(out)))
             i = j + 1
         elif ch == "/":
@@ -123,7 +123,7 @@ def path_value(raw, variables):
         if kind == "bare" and value in variables:
             resolved = variables[value]
             if out and not out[-1].endswith("/"):
-                raise Invalid(f"переменная {value} должна стоять в начале пути или после /")
+                raise Invalid(f"key {value} should be at the beginning of the path or after /")
             out.append(str(resolved))
         else:
             out.append(value)
@@ -150,7 +150,7 @@ class Bool(Type):
         value = raw.strip().lower()
         if value in ("y", "n"):
             return value == "y"
-        raise Invalid(f"ожидается y или n, а не «{raw}»")
+        raise Invalid(f"expecting y or n, not a «{raw}»")
 
 
 class Int(Type):
@@ -161,11 +161,11 @@ class Int(Type):
         try:
             value = int(text_value(raw))
         except ValueError:
-            raise Invalid(f"ожидается целое число, а не «{raw}»") from None
+            raise Invalid(f"an integer is expected, not «{raw}»") from None
         if self.low is not None and value < self.low:
-            raise Invalid(f"значение {value} меньше {self.low}")
+            raise Invalid(f"value {value} smaller than {self.low}")
         if self.high is not None and value > self.high:
-            raise Invalid(f"значение {value} больше {self.high}")
+            raise Invalid(f"value {value} bigger than {self.high}")
         return value
 
 
@@ -174,11 +174,11 @@ class Float(Int):
         try:
             value = float(text_value(raw).replace(",", "."))
         except ValueError:
-            raise Invalid(f"ожидается число, а не «{raw}»") from None
+            raise Invalid(f"an integer is expected, not «{raw}»") from None
         if self.low is not None and value < self.low:
-            raise Invalid(f"значение {value} меньше {self.low}")
+            raise Invalid(f"value {value} smaller than {self.low}")
         if self.high is not None and value > self.high:
-            raise Invalid(f"значение {value} больше {self.high}")
+            raise Invalid(f"value {value} smaller than {self.high}")
         return value
 
 
@@ -198,11 +198,11 @@ class Duration(Type):
                 except ValueError:
                     break
                 if value < 0:
-                    raise Invalid(f"длительность не может быть отрицательной: «{raw}»")
+                    raise Invalid(f"duration cannot be negative: «{raw}»")
                 if value > self.high:
-                    raise Invalid(f"длительность {value:g} ms больше {self.high} ms")
+                    raise Invalid(f"duration {value:g} ms is bigger than {self.high} ms")
                 return round(value)
-        raise Invalid(f"ожидается длительность в ms или s (например 220ms или 0.5s), а не «{raw}»")
+        raise Invalid(f"expected duration in ms or s format (example 220ms or 0.5s), not «{raw}»")
 
 
 class Text(Type):
@@ -217,7 +217,7 @@ class Enum(Type):
     def parse(self, raw, ctx):
         value = text_value(raw).strip().lower()
         if value not in self.choices:
-            raise Invalid(f"допустимые значения: {' | '.join(self.choices)}, а не «{raw}»")
+            raise Invalid(f"permissible values : {' | '.join(self.choices)}, not «{raw}»")
         return value
 
 
@@ -231,7 +231,7 @@ class PathType(Type):
             matches = sorted(glob.glob(path)) if glob.has_magic(path) else [path]
             found = [m for m in matches if os.path.isfile(m)]
             if not found:
-                raise Invalid(f"файлы не найдены: {path}")
+                raise Invalid(f"files not found: {path}")
             return tuple(found)
         return path
 
@@ -244,7 +244,7 @@ class IconType(Type):
             modifiers = tuple(m.strip().lower() for m in modifier.split(":"))
             unknown = [m for m in modifiers if m != INVERT]
             if unknown:
-                raise Invalid(f"неизвестный модификатор «{unknown[0]}» (есть только {INVERT})")
+                raise Invalid(f"unknown modificator «{unknown[0]}» (theres only {INVERT})")
             return Ref(base, modifiers)
         if base in ctx.siblings and not modifier:
             return Ref(base, ())
@@ -252,7 +252,7 @@ class IconType(Type):
             return Icon(path=path_value(value, ctx.variables))
         glyph = text_value(value)
         if not glyph:
-            raise Invalid("пустая иконка")
+            raise Invalid("empty icon")
         return Icon(glyph=glyph)
 
 
@@ -268,7 +268,7 @@ class PositionType(Type):
         half, _, side = value.partition(":")
         if half in self.HALVES and side in self.SIDES:
             return Position(half, side)
-        raise Invalid(f"ожидается lhalf|rhalf:left|right или top|bottom, а не «{raw}»")
+        raise Invalid(f"expected lhalf|rhalf:left|right or top|bottom, а не «{raw}»")
 
 
 class BindType(Type):
@@ -277,23 +277,23 @@ class BindType(Type):
         separator = "," if "," in value else "+"
         parts = [p.strip().upper() for p in value.split(separator) if p.strip()]
         if not parts:
-            raise Invalid("пустой бинд")
+            raise Invalid("empty bind")
         *mods, key = parts
         unknown = [m for m in mods if m not in MODIFIERS]
         if unknown:
-            raise Invalid(f"неизвестный модификатор «{unknown[0]}» (есть {', '.join(MODIFIERS)})")
+            raise Invalid(f"unknown modificator «{unknown[0]}» (theres {', '.join(MODIFIERS)})")
         if key in MODIFIERS:
-            raise Invalid("после модификаторов нужна клавиша")
+            raise Invalid("need a key after modificator")
         return Bind(frozenset(mods), key)
 
 
 def parse_custom(item, ctx):
     unknown = sorted(set(item.args) - {"icon", "cmd"})
     if unknown:
-        raise Invalid(f"у «{item.name}» неизвестный параметр «{unknown[0]}» (есть icon и cmd)")
+        raise Invalid(f"у «{item.name}» unknown parameter «{unknown[0]}» (theres icon and cmd)")
     if not item.args.get("cmd"):
-        raise Invalid(f"у «{item.name}» не задан cmd")
+        raise Invalid(f"у «{item.name}» no specified cmd")
     icon = IconType().parse(item.args["icon"], ctx) if item.args.get("icon") else None
     if isinstance(icon, Ref):
-        raise Invalid(f"у «{item.name}» icon не может ссылаться на другой параметр")
+        raise Invalid(f"in «{item.name}» icon cannot refer to another parameter")
     return Custom(item.name, icon, text_value(item.args["cmd"]))

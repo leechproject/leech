@@ -49,8 +49,8 @@ class IpcServer:
             except Exception as e:
                 result["reply"] = f"error: {e}"
             done.set()
-            debug.log("ipc", f"{command!r}: ожидание {(started - received) * 1000:.0f} мс, "
-                             f"выполнение {(time.monotonic() - started) * 1000:.0f} мс")
+            debug.log("ipc", f"{command!r}: waiting {(started - received) * 1000:.0f} мс, "
+                             f"execution {(time.monotonic() - started) * 1000:.0f} мс")
             return False
 
         GLib.idle_add(run)

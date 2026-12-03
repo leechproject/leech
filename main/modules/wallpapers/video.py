@@ -49,7 +49,7 @@ def still_frame(path):
                        stderr=subprocess.DEVNULL, timeout=30, check=False)
         frames = sorted(Path(outdir).glob("*.png"))
         if not frames:
-            raise OSError(f"mpv не вытащил кадр: {path}")
+            raise OSError(f"mpv didn't pull off the shot: {path}")
         os.replace(frames[0], target)
     return target
 

@@ -1,10 +1,6 @@
 import math
 import cairo
 
-# Двуслойная обводка (`*.outline`), от внешнего края внутрь: чёрный, затем белый.
-# Толщина каждого слоя — `outline-thickness` (по умолчанию 1 px).
-
-
 def rounded_rect(cr, x, y, w, h, r):
     cr.new_sub_path()
     cr.arc(x + w - r, y + r,     r, -math.pi / 2, 0)
@@ -15,10 +11,6 @@ def rounded_rect(cr, x, y, w, h, r):
 
 
 def draw_outline(cr, w, h, r, layers, thickness=1):
-    """Кольца обводки внутрь от края плашки w×h со скруглением r.
-
-    layers — цвета колец от внешнего к внутреннему, каждое толщиной thickness px.
-    """
     cr.save()
     cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
     for i, color in enumerate(layers):
@@ -57,7 +49,6 @@ def notch_path(cr, x0, x1, top, h, r):
 
 
 def notch_edge_path(cr, x0, x1, top, h, r):
-    """Свободный край челки из notch_path: скругления у рамки и тело, без отрезков вдоль рамки."""
     r = min(r, (x1 - x0) / 2, h / 2)
     cr.new_sub_path()
     cr.arc_negative(x1 + r, top + r, r, -math.pi / 2, -math.pi)
@@ -70,16 +61,11 @@ def notch_edge_path(cr, x0, x1, top, h, r):
 
 
 def snap_centered(total, w):
-    """Отрезок длины ≈w по центру total с целыми концами: обводка на полупикселе размывается в серый."""
     x0 = round((total - w) / 2)
     return x0, total - x0
 
 
 def stroke_inside(cr, shape, line, layers, thickness=1):
-    """Обводка вдоль линии line внутрь фигуры shape: кольца по thickness px, layers — цвета снаружи внутрь.
-
-    shape и line — функции, строящие путь в cr.
-    """
     cr.save()
     shape(cr)
     cr.clip()
@@ -125,7 +111,6 @@ def corner_path(cr, width, height, w, h, right, bottom, r, top=None):
 
 
 def corner_edge_path(cr, width, height, w, h, right, bottom, r, top=None):
-    """Свободный край фигуры corner_path: без отрезков вдоль рамки."""
     r = min(r, w / 2, h / 2)
     xl = width - right - w
     yt = height - bottom - h
@@ -149,7 +134,6 @@ def corner_edge_path(cr, width, height, w, h, right, bottom, r, top=None):
 
 
 def frame_shape(cr, width, height, left, top, right, bottom, radius):
-    """Фигура рамки для обрезки: экран без скруглённого окна внутри."""
     cr.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
     cr.rectangle(0, 0, width, height)
     rounded_rect(cr, left, top, width - left - right, height - top - bottom, radius)

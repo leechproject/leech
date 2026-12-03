@@ -126,7 +126,7 @@ class Recorder:
         try:
             STATE_FILE.write_text(json.dumps(state))
         except OSError as e:
-            print(f"запись экрана: не удалось сохранить состояние: {e}")
+            print(f"Screen Record: can't save state: {e}")
 
     def _forget(self):
         try:
@@ -155,7 +155,7 @@ class Recorder:
 
 def take_screenshot(region, on_done):
     if shutil.which("grim") is None:
-        print("скриншот: grim не найден")
+        print("Screenshot: grim not found")
         on_done(None)
         return
     config.SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)

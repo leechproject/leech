@@ -193,7 +193,7 @@ def _socket_path():
 def _request(request):
     path = _socket_path()
     if not path:
-        raise OSError("NIRI_SOCKET не задан")
+        raise OSError("NIRI_SOCKET not specified")
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
         s.settimeout(REQUEST_TIMEOUT)
         s.connect(path)
@@ -245,7 +245,7 @@ class NiriWorkspaces:
             for request in goto_requests(_query("Workspaces"), index, output):
                 _request(request)
         except (OSError, ValueError, KeyError, TypeError) as e:
-            debug.log("niri", f"переключение на воркспейс {index} ({output}) не удалось: {e!r}")
+            debug.log("niri", f"switch to workspace {index} ({output}) failed: {e!r}")
 
     def refit_columns(self, insets):
         threading.Thread(target=self._refit_columns, args=(insets,), daemon=True).start()
@@ -257,7 +257,7 @@ class NiriWorkspaces:
             for request in refit_requests(_query("Outputs"), _query("Workspaces"), windows, focused, insets):
                 _request(request)
         except (OSError, ValueError, KeyError, TypeError) as e:
-            debug.log("niri", f"перестановка колонок не удалась: {e!r}")
+            debug.log("niri", f"rearranging the columns failed: {e!r}")
 
     def output_scale(self):
         try:
@@ -282,10 +282,10 @@ class NiriWorkspaces:
                 state = make_state(_query("Outputs"), _query("Workspaces"), _query("Windows"),
                                    self._toplevels.fullscreen, self._overview, self._layout)
             except (OSError, ValueError, KeyError, TypeError) as e:
-                debug.log("niri", f"refresh упал: {e!r}")
+                debug.log("niri", f"refresh dropped: {e!r}")
                 continue
-            debug.log("niri", f"refresh {(time.monotonic() - started) * 1000:.1f} мс после "
-                              f"{self._last_event or 'старта'}, схлопнуто событий: {coalesced}")
+            debug.log("niri", f"refresh {(time.monotonic() - started) * 1000:.1f} ms after "
+                              f"{self._last_event or 'старта'}, events killed: {coalesced}")
             GLib.idle_add(self._emit, state)
 
     def _on_fullscreen(self):
@@ -326,7 +326,7 @@ class NiriWorkspaces:
                                 self._coalesced += 1
                                 self._dirty.set()
                 except OSError as e:
-                    debug.log("niri", f"сокет событий: {e}")
+                    debug.log("niri", f"event socket: {e}")
             time.sleep(1)
 
 

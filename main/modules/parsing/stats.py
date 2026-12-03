@@ -9,6 +9,6 @@ def report():
     def mb(key):
         return values.get(key, 0) / 1024
 
-    return (f"RSS {mb('VmRSS'):.0f} МБ = своя память {mb('RssAnon'):.0f} МБ "
-            f"+ разделяемые библиотеки {mb('RssFile'):.0f} МБ (+ shm {mb('RssShmem'):.0f} МБ), "
-            f"потоков: {values.get('Threads', 0)}")
+    return (f"RSS {mb('VmRSS'):.0f} MB = own memory {mb('RssAnon'):.0f} MB "
+            f"+ shared libs {mb('RssFile'):.0f} MB (+ shm {mb('RssShmem'):.0f} MB), "
+            f"threads: {values.get('Threads', 0)}")

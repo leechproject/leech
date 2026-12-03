@@ -33,7 +33,7 @@ class Problem:
     message: str
 
     def __str__(self):
-        return f"строка {self.line}: {self.message}" if self.line else self.message
+        return f"line {self.line}: {self.message}" if self.line else self.message
 
 
 def strip_comment(line):
@@ -136,18 +136,18 @@ def _parse_item(text, line, problems):
     name = text[:open_at].strip()
     close = matching_paren(text, open_at)
     if close < 0:
-        problems.append(Problem(line, f"не закрыта скобка в «{text.strip()}»"))
+        problems.append(Problem(line, f"quote is not closed in «{text.strip()}»"))
         return None
     body, tail = text[open_at + 1:close], text[close + 1:]
     if tail.strip():
-        problems.append(Problem(line, f"лишний текст после «{name}(...)»: «{tail.strip()}» (комментарий начинается с #)"))
+        problems.append(Problem(line, f"extra text after «{name}(...)»: «{tail.strip()}» (comment starts at #)"))
     args = {}
     for part in _split_top(body, ";")[::2]:
         if not part.strip():
             continue
         eq = find_unquoted(part, "=")
         if eq < 0:
-            problems.append(Problem(line, f"в «{name}(...)» ожидается ключ = значение, а не «{part.strip()}»"))
+            problems.append(Problem(line, f"in «{name}(...)» expecting key = value, not «{part.strip()}»"))
             continue
         key, _ = unquote_key(part[:eq].strip())
         args[key] = part[eq + 1:].strip()
@@ -168,7 +168,7 @@ def parse(text):
         for token in _split_top(line, "{}"):
             if token == "{":
                 if pending is None:
-                    problems.append(Problem(number, "«{» без имени секции"))
+                    problems.append(Problem(number, "«{» without section name"))
                     pending = ""
                 name = pending
                 pending = None
@@ -180,10 +180,10 @@ def parse(text):
                 continue
             if token == "}":
                 if pending:
-                    problems.append(Problem(number, f"непонятная строка «{pending}»"))
+                    problems.append(Problem(number, f"unknown line «{pending}»"))
                     pending = None
                 if len(stack) == 1:
-                    problems.append(Problem(number, "лишняя «}»"))
+                    problems.append(Problem(number, "extra «}»"))
                 else:
                     stack.pop()
                 continue
@@ -191,19 +191,19 @@ def parse(text):
             if not statement:
                 continue
             if pending:
-                problems.append(Problem(number, f"непонятная строка «{pending}»"))
+                problems.append(Problem(number, f"unknown line «{pending}»"))
                 pending = None
             eq = find_top(statement, "=")
             paren = find_unquoted(statement, "(")
             if eq >= 0 and (paren < 0 or eq < paren):
                 key, quoted = unquote_key(statement[:eq].strip())
                 if not key:
-                    problems.append(Problem(number, "пустое имя параметра"))
+                    problems.append(Problem(number, "empty parameter name"))
                     continue
                 section = stack[-1]
                 if key in section.entries:
-                    problems.append(Problem(number, f"«{key}» уже задан в строке {section.entries[key].line}, "
-                                                    f"используется последнее значение"))
+                    problems.append(Problem(number, f"«{key}» already in line {section.entries[key].line}, "
+                                                    f"using last value"))
                 section.entries[key] = Entry(key, statement[eq + 1:].strip(), number, quoted)
             elif paren > 0:
                 item = _parse_item(statement, number, problems)
@@ -212,9 +212,9 @@ def parse(text):
             elif _is_name(statement):
                 pending = statement
             else:
-                problems.append(Problem(number, f"непонятная строка «{statement}»"))
+                problems.append(Problem(number, f"unknown line «{statement}»"))
     if pending:
-        problems.append(Problem(0, f"после «{pending}» ожидалась «{{»"))
+        problems.append(Problem(0, f"after «{pending}» expected «{{»"))
     for section in stack[1:]:
-        problems.append(Problem(section.line, f"секция «{section.name}» не закрыта"))
+        problems.append(Problem(section.line, f"section «{section.name}» is not closed"))
     return root, problems

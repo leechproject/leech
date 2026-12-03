@@ -60,11 +60,9 @@ class RecordPanel(Gtk.DrawingArea):
 
 
     def rects(self):
-        """Pressable elements, left to right, as {name: (x, y, w, h)} in panel coordinates."""
         return rl.rects(self._width, self._recorder.active(), self._tray_open)
 
     def set_focus(self, name):
-        """Keyboard focus (None clears it); it looks like the mouse hover and replaces it."""
         if name is not None:
             self._hover = None
         if name != self._focus:

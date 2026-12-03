@@ -43,7 +43,6 @@ _NO_TEXT_MODS = (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.MOD1_MASK | Gd
                  | Gdk.ModifierType.META_MASK)
 
 _TAB = (Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab, Gdk.KEY_KP_Tab)
-# Tab moves the keyboard focus between these zones; letters type into the search only in "search".
 ZONES = (("search",) if config.LAUNCHER_SEARCHBAR else ()) + ("list",) + (("footer",) if START else ())
 
 _NAV = {Gdk.KEY_Up: "up", Gdk.KEY_Down: "down", Gdk.KEY_Home: "home", Gdk.KEY_End: "end",
@@ -274,7 +273,6 @@ class LauncherWindow(ShapedWindow):
             return False
         x0, x1, h = self._shape
         if config.LAUNCHER_OUTLINE:
-            # Целые края: обводка на полупикселе размывается в серый.
             x0, x1, h = round(x0), round(x1), round(h)
         height = area.get_allocated_height()
         cr.save()
