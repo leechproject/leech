@@ -1,3 +1,5 @@
+
+
 <p align="center">
 <img src="./assets/gitrepo/leechlogo.svg" alt="Leech Logo" style="width: 15%;" align="center" />
 <img src="./assets/gitrepo/l33h.svg" alt="Leech TextLogo" style="width: 50%;" align="center" />
@@ -9,16 +11,29 @@
 <div align=center>
 
 [![License](https://img.shields.io/github/license/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)](https://github.com/leechproject/leech/blob/main/LICENSE)
-<br>
 ![last commit](https://img.shields.io/github/last-commit/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)
 [![powered by](https://img.shields.io/badge/framework-fabric-white?style=for-the-badge&labelColor=000000&color=ffffff)](https://wiki.ffpy.org/)
-![repo size](https://img.shields.io/github/repo-size/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)<br>
+![repo size](https://img.shields.io/github/repo-size/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)
 ![repo stars](https://img.shields.io/github/stars/leechproject/leech?style=for-the-badge&labelColor=000000&color=ffffff)
 </div>
 <h6 align=center>
 
 English • [Русский](https://github.com/leechproject/leech/blob/main/README_RU.md)
 </h6>
+
+---
+
+## Showcase
+
+https://github.com/user-attachments/assets/0e9e7d6c-be7c-4a10-bd03-221db65fe935
+
+<div align="center">
+  <br />
+  <img width="49%" alt="screenshot-default" src="https://github.com/user-attachments/assets/eb66b17a-cb9d-4cb4-9fe2-ec81de676cba" />
+  <img width="49%" alt="screenshot-undercover" src="https://github.com/user-attachments/assets/f32e2372-f627-4cc5-ace6-4e639d0f19c1" />
+</div>
+
+---
 
 > [!WARNING]
 > * IN EARLY STAGE OF DEVELOPMENT. This means there could be bugs - the ones we are aware of and ones we are not.
